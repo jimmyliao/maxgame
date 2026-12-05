@@ -70,6 +70,8 @@ import { createPerfTier } from "./data/perf-tier.js";
   const FIELD_IMG={};
   ["shrine","nursery","rock","bush","tree"].forEach(k=>{ const im=new Image(); im.onerror=()=>{}; im.src="assets/field/"+k+".png"; FIELD_IMG[k]=im; });
   const fimg=(k)=>{ const im=FIELD_IMG[k]; return (im&&im.naturalWidth>0)?im:null; };
+  // 獵人視角第一人稱真實爪掌圖（圖檔優先、未載入時 fallback 原本 canvas 繪製）
+  const PAW_IMG=new Image(); PAW_IMG.onerror=()=>{}; PAW_IMG.src="assets/fp/paw.png";
   // 立繪預縮小快取：大廳立繪原圖約 512px，戰場只顯示 ~80~200px。每幀縮放大圖(尤其軟體渲染/中階手機)是掉幀主因，
   // 這裡把每張立繪一次縮到 280px 高存成小 canvas，之後每幀都貼小圖，繪製成本大幅下降。原圖換掉會自動重建。
   const _spCache=new Map();
@@ -1007,20 +1009,30 @@ import { createPerfTier } from "./data/perf-tier.js";
         ctx.lineTo(sunX+Math.cos(ang2+1.55)*VH*1.6,sunY+Math.sin(ang2+1.55)*VH*1.6); ctx.closePath(); ctx.fill(); }
       ctx.restore(); ctx.globalAlpha=1; }
     // ---------- 第一人稱武器視角：常駐擺動的爪掌＋準星（「手拿武器可瞄準」的手感回饋） ----------
-    // 錨點抬高離開下方按鈕列(#dock)範圍，避免爪掌被攻擊/技能鈕遮住一半看起來像穿模；整體外緣加深色輪廓線讓剪影在任何背景亮度下都清楚可辨
-    { const colK=KCOL[player.kind]||"#e8a13a", dark=shade(colK,-40);
-      const atkT=player.atkA>0?1-player.atkA/0.2:0, swing=atkT>0?Math.sin(atkT*Math.PI):0;
+    // 優先使用真實去背爪掌圖（assets/fp/paw.png），縮放貼齊畫面右下角；未載入時保留原本 canvas 繪製當 fallback
+    { const atkT=player.atkA>0?1-player.atkA/0.2:0, swing=atkT>0?Math.sin(atkT*Math.PI):0;
       const idleBob=Math.sin(clock*2.1)*3+fpBobMix*Math.sin(clock*8.6)*2;
-      ctx.save(); ctx.translate(VW*0.82-swing*VW*0.08, VH*0.86-idleBob-swing*VH*0.05); ctx.rotate(-0.32+swing*0.5); ctx.scale(0.72,0.72);
-      ctx.strokeStyle="#140b06"; ctx.lineWidth=7; ctx.lineJoin="round";
-      ctx.beginPath(); ctx.ellipse(0,0,54,120,0,0,7); ctx.stroke();
-      ctx.fillStyle=dark; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(4,-96,46,40,0,0,7); ctx.stroke();
-      ctx.fillStyle=colK; ctx.fill();
-      for(let q=-1;q<=1;q++){ ctx.fillStyle="#f5f0e6"; ctx.beginPath();
-        ctx.moveTo(4+q*20,-118); ctx.lineTo(4+q*20-6,-96); ctx.lineTo(4+q*20+6,-96); ctx.closePath();
-        ctx.strokeStyle="#140b06"; ctx.lineWidth=3; ctx.stroke(); ctx.fill(); }
-      ctx.restore(); }
+      if(PAW_IMG.naturalWidth>0){
+        const pw=Math.min(220,VW*0.25), ph=pw*(PAW_IMG.naturalHeight/PAW_IMG.naturalWidth);
+        ctx.save();
+        ctx.translate(VW+10-swing*VW*0.07, VH*0.82-idleBob-swing*VH*0.05);
+        ctx.rotate(-swing*0.16);
+        ctx.shadowColor="rgba(0,0,0,0.45)"; ctx.shadowBlur=12; ctx.shadowOffsetX=-2; ctx.shadowOffsetY=4;
+        ctx.drawImage(PAW_IMG,-pw,-ph,pw,ph);
+        ctx.restore();
+      }else{
+        const colK=KCOL[player.kind]||"#e8a13a", dark=shade(colK,-40);
+        ctx.save(); ctx.translate(VW*0.82-swing*VW*0.08, VH*0.86-idleBob-swing*VH*0.05); ctx.rotate(-0.32+swing*0.5); ctx.scale(0.72,0.72);
+        ctx.strokeStyle="#140b06"; ctx.lineWidth=7; ctx.lineJoin="round";
+        ctx.beginPath(); ctx.ellipse(0,0,54,120,0,0,7); ctx.stroke();
+        ctx.fillStyle=dark; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(4,-96,46,40,0,0,7); ctx.stroke();
+        ctx.fillStyle=colK; ctx.fill();
+        for(let q=-1;q<=1;q++){ ctx.fillStyle="#f5f0e6"; ctx.beginPath();
+          ctx.moveTo(4+q*20,-118); ctx.lineTo(4+q*20-6,-96); ctx.lineTo(4+q*20+6,-96); ctx.closePath();
+          ctx.strokeStyle="#140b06"; ctx.lineWidth=3; ctx.stroke(); ctx.fill(); }
+        ctx.restore();
+      } }
     { const locked=player.aim&&!player.aim.dead, pulse=locked?0.85+0.15*Math.sin(clock*10):1;
       ctx.save(); ctx.translate(VW/2,VH/2); ctx.scale(pulse,pulse);
       ctx.strokeStyle=locked?"rgba(255,90,80,0.95)":"rgba(255,255,255,0.75)"; ctx.lineWidth=2;
