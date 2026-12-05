@@ -1058,7 +1058,7 @@ import { TYPE, ADV, eff } from "./data/types-chart.js";
     const ex=EXCLUSIVE_COS[hk]; if(ex) wrap.appendChild(mkPassCard(ex, owned, equipped, hk));   // ★ 這隻角色的專屬服裝(每角色不同)
     COSMETICS.forEach(c=> wrap.appendChild(mkPassCard(c, owned, equipped, hk)));        // 基本服裝(點數兌換)
     PASS_COSMETICS.forEach(c=> wrap.appendChild(mkPassCard(c, owned, equipped, hk))); } // 華麗特殊服裝(點數兌換)
-  function rebuildShops(){ buildCostumeShop(); buildPassShop(); }   // 買/裝備後同步重繪兩個面板(哪個開著都正確)
+  function rebuildShops(){ buildCostumeShop(); buildPassShop(); const cs=document.getElementById("charScreen"); if(cs && !cs.classList.contains("hide")) renderCharScreen(); }   // 買/裝備後同步重繪兩個面板(哪個開著都正確)
   function openPassShop(tab){ if(typeof tab==="string") passTab=tab; const p=document.getElementById("passShop"); if(!p) return; buildPassShop(); p.classList.remove("hide"); }
   function closePassShop(){ const p=document.getElementById("passShop"); if(p) p.classList.add("hide"); }
   // ===== 守護者個人資訊（點大廳角色開啟，全螢幕）：等級/經驗值/天賦/保育戰績 =====
@@ -1077,6 +1077,81 @@ import { TYPE, ADV, eff } from "./data/types-chart.js";
       drawCreature(c,h.key,cv.width/2,cv.height*0.6,cv.height*0.33,{t:0}); drawCosmetic(c,cosEquipOf(h.key),cv.width/2,cv.height*0.6,cv.height*0.33,0,h.key); }
     p.classList.remove("hide"); }
   function closeHeroInfo(){ const p=document.getElementById("heroInfo"); if(p) p.classList.add("hide"); }
+  // ===== 全螢幕角色介面（大圖/能力/技能/保育知識/換角色/換服裝）=====
+  let charIdx = featured;
+  function renderCharScreen(){
+    const h = HEROES[charIdx], p = document.getElementById("charScreen");
+    if(!h || !p) return;
+    const $ = (id) => document.getElementById(id);
+    const unlocked = isHeroUnlocked(h.key);
+    const stg = $("charStage"); if(stg) stg.className = "cs-stage hab-" + h.type;
+    const cv = $("charCanvas");
+    if(cv){
+      const c = cv.getContext("2d");
+      c.clearRect(0, 0, cv.width, cv.height);
+      drawCreature(c, h.key, cv.width/2, cv.height*0.6, cv.height*0.34, {t:0});
+      if(unlocked) drawCosmetic(c, cosEquipOf(h.key), cv.width/2, cv.height*0.6, cv.height*0.34, 0, h.key);
+    }
+    $("charName").textContent = h.name;
+    const ct = $("charType");
+    if(ct){ ct.textContent = TYPE[h.type]; ct.className = "cs-type hab-" + h.type; }
+    $("charStatus").textContent = h.status || "";
+    const lv = heroLevel(h.key), xp = heroXP(h.key), max = lv >= 50, inLv = max ? 100 : (xp % 100);
+    $("charLv").textContent = "Lv." + lv + (max ? " ★MAX" : "");
+    $("charXpFill").style.width = inLv + "%";
+    $("charXpTxt").textContent = max ? "已滿級（Lv.50）" : (inLv + "/100 EXP　累計 " + xp);
+    const clamp100 = (v) => Math.max(0, Math.min(100, Math.round(v)));
+    const bars = [
+      ["移動速度", h.speed, clamp100((h.speed / 300) * 100)],
+      ["攻擊威力", h.atkDmg, clamp100((h.atkDmg / 12) * 100)],
+      ["攻擊距離", h.reach, clamp100((h.reach / 126) * 100)],
+      ["必殺冷卻", h.spCd + " 秒", clamp100(100 - (h.spCd / 6.5) * 100)]
+    ];
+    $("charStats").innerHTML = bars.map(([lb, val, pct]) =>
+      '<div class="cs-stat"><div class="cs-stat-top"><span>' + lb + '</span><span>' + val + '</span></div>' +
+      '<div class="cs-stat-bar"><i style="width:' + pct + '%"></i></div></div>'
+    ).join("");
+    $("charSp").innerHTML = "⚡ 必殺技：<b>" + h.spName + "</b>（冷卻 " + h.spCd + " 秒）";
+    const tal = talentSummary(h.key);
+    $("charTalent").innerHTML = tal
+      ? ("🌟 天賦：<b>" + tal.pathName + " Lv." + tal.tier + "</b>" + (tal.active ? ("（主動：" + tal.active.name + "）") : ""))
+      : "🌱 尚未點天賦（到復育培養）";
+    $("charFact").innerHTML = "<b>📖 保育小知識：</b>" + (h.fact || "");
+    const eqBtn = $("charEquipBtn");
+    if(eqBtn){
+      if(unlocked){
+        const isCur = charIdx === featured;
+        eqBtn.textContent = isCur ? "✓ 目前守護者" : "設為我的守護者";
+        eqBtn.className = "cs-btn primary" + (isCur ? " eq" : "");
+        eqBtn.onclick = () => { featured = charIdx; saveFeatured(); updateLobby(); renderCharScreen(); };
+      } else {
+        eqBtn.textContent = "🔒 需 🌿" + (h.cost || 0) + " 解鎖（去復育）";
+        eqBtn.className = "cs-btn primary lock";
+        eqBtn.onclick = () => { closeCharScreen(); transition(goUpgrade); };
+      }
+    }
+    const strip = $("charStrip");
+    if(strip){
+      strip.innerHTML = "";
+      HEROES.forEach((hero, i) => {
+        const un = isHeroUnlocked(hero.key);
+        const b = document.createElement("button");
+        b.className = "cs-thumb" + (i === charIdx ? " sel" : "") + (un ? "" : " locked");
+        const sc = document.createElement("canvas"); sc.width = 96; sc.height = 96;
+        b.appendChild(sc);
+        const sctx = sc.getContext("2d");
+        drawCreature(sctx, hero.key, 48, 56, 34, {t:0});
+        if(un) drawCosmetic(sctx, cosEquipOf(hero.key), 48, 56, 34, 0, hero.key);
+        const nm = document.createElement("span"); nm.textContent = hero.name;
+        b.appendChild(nm);
+        if(!un){ const lk = document.createElement("i"); lk.className = "cs-lk"; lk.textContent = "🔒"; b.appendChild(lk); }
+        b.onclick = () => { charIdx = i; renderCharScreen(); };
+        strip.appendChild(b);
+      });
+    }
+  }
+  function openCharScreen(){ const p = document.getElementById("charScreen"); if(!p) return; charIdx = featured; renderCharScreen(); p.classList.remove("hide"); }
+  function closeCharScreen(){ const p = document.getElementById("charScreen"); if(p) p.classList.add("hide"); }
   // ===== 帳號資訊（點左上角帳號徽章，全螢幕）：帳號名稱/保育等級/戰績 + 守護者圖鑑等級一覽（仿荒野亂鬥個人檔案） =====
   const DUEL_TIER_NAMES=["見習","初階","中階","高階","大師"];
   // 玩家 ID 代碼（產生一次、永久保存，像荒野亂鬥的好友代碼）
@@ -1539,9 +1614,14 @@ import { TYPE, ADV, eff } from "./data/types-chart.js";
         const dx=e.clientX-spinDrag.last; spinDrag.last=e.clientX;
         if(Math.abs(e.clientX-spinDrag.x0)>10) spinDrag.moved=true;
         heroSpin+=dx*0.012; },{passive:false});
-      const endDrag=(e)=>{ if(!spinDrag) return; const wasTap=!spinDrag.moved; spinDrag=null; if(wasTap && state==="lobby") openHeroInfo(); };
+      const endDrag=(e)=>{ if(!spinDrag) return; const wasTap=!spinDrag.moved; spinDrag=null; if(wasTap && state==="lobby") openCharScreen(); };
       heroShow.addEventListener("pointerup",endDrag,{passive:false});
       heroShow.addEventListener("pointercancel",()=>{ spinDrag=null; },{passive:false}); }
+    const nc=document.getElementById("navChar"); if(nc) nc.onclick=openCharScreen;
+    const chc=document.getElementById("charClose"); if(chc) chc.onclick=closeCharScreen;
+    const chp=document.getElementById("charPrev"); if(chp) chp.onclick=()=>{ charIdx=(charIdx-1+HEROES.length)%HEROES.length; renderCharScreen(); };
+    const chn=document.getElementById("charNext"); if(chn) chn.onclick=()=>{ charIdx=(charIdx+1)%HEROES.length; renderCharScreen(); };
+    const chcos=document.getElementById("charCostumeBtn"); if(chcos) chcos.onclick=openCostumeShop;
     const hib=document.getElementById("hiClose"); if(hib) hib.onclick=closeHeroInfo;
     const hbk=document.getElementById("hiBack"); if(hbk) hbk.onclick=closeHeroInfo;
     const hi=document.getElementById("heroInfo"); if(hi) hi.addEventListener("pointerdown",(e)=>{ if(e.target===hi) closeHeroInfo(); }); }

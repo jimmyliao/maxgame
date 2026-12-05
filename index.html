@@ -14,6 +14,23 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
   *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  /* 台灣山林圖鑑風：深林綠 + 暖金邊 + 奶油紙卡 + 四大棲地色票 */
+  :root{
+    --fg-forest-deep:#0b1f14;
+    --fg-forest:#133020;
+    --fg-forest-mid:#1d422d;
+    --fg-gold:#e5b84b;
+    --fg-gold-bright:#ffd54f;
+    --fg-gold-line:rgba(229,184,75,.45);
+    --fg-cream:#f6efe0;
+    --fg-cream-edge:#e6dac0;
+    --fg-ink:#173021;
+    --fg-ink-sub:#465c4e;
+    --hab-forest:#4caf6e;
+    --hab-water:#42a5f5;
+    --hab-sky:#26c6da;
+    --hab-bug:#ffb300;
+  }
   html,body{ height:100%; overflow:hidden; background:#0d2818;
     font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
     -webkit-user-select:none; user-select:none; touch-action:none; color:#e8f5e9; }
@@ -331,7 +348,7 @@
   .scr.hide{ display:none; }
   /* 復育：卡片多(13隻)，改由上往下排＋手機可上下滑動看到每一隻（body 是 touch-action:none，這裡要開回 pan-y 才滑得動） */
   #upgrade{ justify-content:flex-start; padding-top:16px; }
-  #heroPicker .hp-grid, #costumeShop .hp-grid, #passShop .hp-grid, #heroInfo .hi-panel, #accountInfo .hi-panel{ touch-action:pan-x pan-y; }
+  #heroPicker .hp-grid, #costumeShop .hp-grid, #passShop .hp-grid, #heroInfo .hi-panel, #accountInfo .hi-panel, #charScreen .cs-info, #charScreen .cs-strip{ touch-action:pan-x pan-y; }
   .scr h1{ font-size:22px; letter-spacing:1.5px; margin-bottom:4px; }
   .scr h2{ font-size:13px; color:#a5d6a7; margin-bottom:9px; }
   .scr p{ font-size:12.5px; line-height:1.5; color:#c8e6c9; max-width:460px; margin-bottom:6px; }
@@ -347,7 +364,14 @@
   .card canvas{ width:52px; height:52px; flex:none; }
   .card .info{ flex:1; } .card .info .t{ font-size:15px; font-weight:800; color:#fff; }
   .card .info .d{ font-size:12px; color:#b0bec5; margin-top:2px; line-height:1.5; } .card .st{ font-size:20px; }
-  .dexhdr{ font-size:15px; font-weight:800; color:#ffd54f; margin:14px 0 2px; }
+  .dexhdr{ font-size:15px; font-weight:800; color:var(--fg-gold-bright); margin:14px 0 2px; letter-spacing:.5px; }
+  /* 圖鑑卡片：台灣山林圖鑑風奶油紙卡 */
+  #dex .card{ background:linear-gradient(170deg,var(--fg-cream),var(--fg-cream-edge)); border:2px solid var(--fg-gold-line);
+    box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.7); }
+  #dex .card .info .t{ color:var(--fg-ink); }
+  #dex .card .info .d{ color:var(--fg-ink-sub); }
+  #dex .b-end{ background:#1e5b34; color:#f6efe0; }
+  #dex .b-inv{ background:#8c2d25; color:#fff0ea; }
   .badge{ display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; margin-right:5px; }
   .b-end{ background:#1b5e20; color:#a5d6a7; } .b-inv{ background:#5d1a1a; color:#ffab91; }
   #story{ position:absolute; inset:0; z-index:12; display:flex; flex-direction:column; justify-content:flex-end; }
@@ -364,15 +388,15 @@
   #lobby #heroShow{ position:absolute; inset:0; width:100%; height:100%; z-index:0; }
   #lobby .lb-top{ position:absolute; top:0; left:0; right:0; z-index:2; display:flex; align-items:flex-start;
     justify-content:space-between; gap:8px; padding:10px 12px; padding-top:max(10px,env(safe-area-inset-top)); }
-  #lobby .lb-profile{ display:flex; align-items:center; gap:8px; background:rgba(8,24,16,.55); border:1px solid rgba(255,255,255,.2);
-    border-radius:30px; padding:5px 12px 5px 5px; box-shadow:0 2px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #lobby .lb-profile{ display:flex; align-items:center; gap:8px; background:rgba(11,31,20,.68); border:1px solid var(--fg-gold-line);
+    border-radius:30px; padding:5px 12px 5px 5px; box-shadow:0 2px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,244,214,.12); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   #lobby .lb-ava{ width:34px; height:34px; border-radius:50%; background:linear-gradient(#43a047,#1b5e20);
     display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #ffd54f; }
   #lobby .lb-name{ font-size:13px; font-weight:900; color:#fff; line-height:1.1; }
   #lobby .lb-lv{ font-size:11px; color:#a5d6a7; }
   #lobby .lb-curr{ display:flex; gap:6px; }
-  #lobby .lb-pill{ background:rgba(8,24,16,.55); border:1px solid rgba(255,255,255,.2); border-radius:20px;
-    padding:6px 12px; font-size:13px; font-weight:800; color:#e8f5e9; box-shadow:0 2px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); white-space:nowrap;
+  #lobby .lb-pill{ background:rgba(11,31,20,.68); border:1px solid var(--fg-gold-line); border-radius:20px;
+    padding:6px 12px; font-size:13px; font-weight:800; color:var(--fg-cream); box-shadow:0 2px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,244,214,.12); white-space:nowrap;
     backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   #lobby .lb-pill b{ color:#ffd54f; }
   #lobby .lb-ticker{ position:absolute; top:max(58px,calc(env(safe-area-inset-top) + 50px)); left:0; right:0; z-index:2;
@@ -391,25 +415,28 @@
   #app.rot #lobby .rb{ width:38px; height:38px; border-radius:11px; }
   #app.rot #lobby .play-btn{ padding:9px; font-size:16px; }
   #app.rot #lobby .lb-side{ gap:6px; } #app.rot #lobby .navb{ width:70px; padding:7px 6px; font-size:11.5px; } #app.rot #lobby .navb.sm{ width:66px; padding:5px 4px; font-size:10px; }
-  /* 大廳「更換守護者」按鈕（取代原本一整排 roster） */
-  #lobby .hero-switch{ margin:9px auto 11px; display:block; border:2px solid rgba(255,213,79,.5); border-radius:22px;
-    background:linear-gradient(160deg, rgba(255,213,79,.22), rgba(0,0,0,.35)); color:#ffe082; font-size:14px; font-weight:800;
-    padding:9px 22px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12); }
+  /* 大廳「更換守護者」與「🐾 角色」按鈕 */
+  #lobby .hero-actions{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin:9px auto 11px; }
+  #lobby .hero-switch{ margin:0; display:inline-flex; align-items:center; gap:4px; border:2px solid var(--fg-gold-line); border-radius:22px;
+    background:linear-gradient(160deg, rgba(229,184,75,.24), rgba(11,31,20,.65)); color:#ffe082; font-size:14px; font-weight:800;
+    padding:9px 18px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,244,214,.16); }
+  #lobby .hero-switch.nav-char{ background:linear-gradient(160deg, rgba(76,175,110,.34), rgba(11,31,20,.72)); color:var(--fg-cream); }
   #lobby .hero-switch:active{ transform:scale(.96); }
-  #app.rot #lobby .hero-switch{ margin:5px auto 6px; padding:6px 16px; font-size:12.5px; }
-  /* 選角彈窗 */
-  #heroPicker, #costumeShop{ position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
-    background:rgba(6,14,10,.78); backdrop-filter:blur(4px); }
+  #app.rot #lobby .hero-actions{ margin:5px auto 6px; gap:6px; }
+  #app.rot #lobby .hero-switch{ margin:0; padding:6px 14px; font-size:12.5px; }
+  /* 選角與服裝彈窗：台灣山林圖鑑風 */
+  #heroPicker, #costumeShop{ position:absolute; inset:0; z-index:25; display:flex; align-items:center; justify-content:center;
+    background:rgba(6,16,10,.82); backdrop-filter:blur(5px); }
   #heroPicker.hide, #costumeShop.hide{ display:none; }
   #heroPicker .hp-panel, #costumeShop .hp-panel{ width:min(92%,560px); max-height:82%; display:flex; flex-direction:column;
-    background:linear-gradient(160deg,#1b3326,#0d1c14); border:2px solid rgba(255,213,79,.35); border-radius:20px;
-    box-shadow:0 12px 40px rgba(0,0,0,.6); overflow:hidden; }
+    background:linear-gradient(160deg,var(--fg-forest-mid),var(--fg-forest-deep)); border:2px solid var(--fg-gold-line); border-radius:20px;
+    box-shadow:0 14px 42px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,244,214,.14); overflow:hidden; }
   #heroPicker .hp-head, #costumeShop .hp-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:13px 16px;
-    font-size:16px; font-weight:900; color:#fff; border-bottom:1px solid rgba(255,255,255,.12); }
-  #heroPicker .hp-close, #costumeShop .hp-close{ width:34px; height:34px; border:none; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; font-size:16px; cursor:pointer; flex:none; }
+    font-size:16px; font-weight:900; color:var(--fg-cream); border-bottom:1px solid rgba(229,184,75,.25); }
+  #heroPicker .hp-close, #costumeShop .hp-close{ width:34px; height:34px; border:1px solid rgba(229,184,75,.3); border-radius:50%; background:rgba(255,255,255,.1); color:var(--fg-cream); font-size:16px; cursor:pointer; flex:none; }
   #heroPicker .hp-grid, #costumeShop .hp-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:10px; padding:14px; overflow-y:auto; }
-  #heroPicker .hp-card, #costumeShop .cos-card{ border:2px solid rgba(255,255,255,.18); border-radius:14px; padding:6px 4px 8px; cursor:pointer;
-    background:radial-gradient(circle at 50% 28%, rgba(255,255,255,.1), rgba(0,0,0,.4) 72%); color:#e8f5e0; text-align:center;
+  #heroPicker .hp-card, #costumeShop .cos-card{ border:2px solid rgba(229,184,75,.28); border-radius:14px; padding:6px 4px 8px; cursor:pointer;
+    background:radial-gradient(circle at 50% 28%, rgba(255,244,214,.12), rgba(11,31,20,.84) 74%); color:var(--fg-cream); text-align:center;
     display:flex; flex-direction:column; align-items:center; gap:2px; transition:transform .12s ease, box-shadow .12s ease; }
   #heroPicker .hp-card.sel, #costumeShop .cos-card.sel{ border-color:#ffd54f; box-shadow:0 0 18px rgba(255,213,79,.5); }
   #heroPicker .hp-card:active, #costumeShop .cos-card:active{ transform:scale(.95); }
@@ -466,10 +493,10 @@
   /* 守護者個人資訊 / 帳號資訊（全螢幕） */
   #heroInfo, #accountInfo{ position:absolute; inset:0; z-index:22; display:flex; align-items:center; justify-content:center; background:rgba(6,14,10,.92); backdrop-filter:blur(5px); }
   #heroInfo.hide, #accountInfo.hide{ display:none; }
-  #heroInfo .hi-panel, #accountInfo .hi-panel{ position:relative; width:min(94%,460px); max-height:92%; overflow-y:auto; background:linear-gradient(160deg,#1e3a2a,#0d1c14); border:2px solid rgba(255,213,79,.4); border-radius:22px; padding:20px 20px 18px; text-align:center; color:#e8f5e0; box-shadow:0 14px 44px rgba(0,0,0,.6); }
-  #heroInfo .hp-close, #accountInfo .hp-close{ position:absolute; top:12px; right:12px; z-index:2; width:34px; height:34px; border:none; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; font-size:16px; cursor:pointer; }
+  #heroInfo .hi-panel, #accountInfo .hi-panel{ position:relative; width:min(94%,460px); max-height:92%; overflow-y:auto; background:linear-gradient(160deg,var(--fg-forest-mid),var(--fg-forest-deep)); border:2px solid var(--fg-gold-line); border-radius:22px; padding:20px 20px 18px; text-align:center; color:var(--fg-cream); box-shadow:0 14px 44px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,244,214,.14); }
+  #heroInfo .hp-close, #accountInfo .hp-close{ position:absolute; top:12px; right:12px; z-index:2; width:34px; height:34px; border:1px solid rgba(229,184,75,.3); border-radius:50%; background:rgba(255,255,255,.1); color:var(--fg-cream); font-size:16px; cursor:pointer; }
   #heroInfo canvas{ width:200px; height:200px; }
-  #heroInfo .hi-name, #accountInfo .hi-name{ font-size:23px; font-weight:900; color:#fff; }
+  #heroInfo .hi-name, #accountInfo .hi-name{ font-size:23px; font-weight:900; color:var(--fg-cream); }
   #heroInfo .hi-name .ht{ font-size:13px; margin-left:6px; vertical-align:middle; }
   #heroInfo .hi-status, #accountInfo .hi-status{ font-size:12.5px; color:#ffe082; margin:3px 0 6px; }
   #heroInfo .hi-lvrow, #accountInfo .hi-lvrow{ display:flex; align-items:center; gap:9px; justify-content:center; margin:10px 0 6px; }
@@ -477,7 +504,84 @@
   #heroInfo .hi-xpbar, #accountInfo .hi-xpbar{ flex:1; max-width:210px; height:14px; background:rgba(0,0,0,.42); border-radius:8px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,.5); }
   #heroInfo .hi-xpfill, #accountInfo .hi-xpfill{ height:100%; background:linear-gradient(90deg,#66bb6a,#aed581); border-radius:8px; transition:width .5s ease; }
   #heroInfo .hi-xptxt, #accountInfo .hi-xptxt{ font-size:11px; color:#a5d6a7; }
-  #heroInfo .hi-fact{ font-size:12.5px; line-height:1.65; color:#c8e6c9; margin:8px 4px; }
+  #heroInfo .hi-fact{ font-size:12.5px; line-height:1.65; background:linear-gradient(170deg,var(--fg-cream),var(--fg-cream-edge)); color:var(--fg-ink); border:1.5px solid var(--fg-gold-line); border-radius:14px; padding:10px 12px; margin:10px 2px; text-align:left; }
+  /* ===== 全螢幕角色介面（台灣山林圖鑑風）===== */
+  #charScreen{ position:absolute; inset:0; z-index:19; display:flex; flex-direction:column;
+    background:linear-gradient(165deg,var(--fg-forest-mid) 0%,var(--fg-forest) 48%,var(--fg-forest-deep) 100%);
+    color:var(--fg-cream); overflow:hidden; }
+  #charScreen.hide{ display:none; }
+  #charScreen .cs-top{ display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 16px; border-bottom:1px solid rgba(229,184,75,.28); background:rgba(8,22,14,.55); flex:none; }
+  #charScreen .cs-title{ font-size:16px; font-weight:900; color:var(--fg-gold-bright); letter-spacing:1px; }
+  #charScreen .cs-close{ width:36px; height:36px; border:1px solid var(--fg-gold-line); border-radius:50%;
+    background:rgba(255,255,255,.1); color:var(--fg-cream); font-size:17px; font-weight:800; cursor:pointer; }
+  #charScreen .cs-body{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(240px,44%) 1fr; gap:14px; padding:12px 16px; align-items:stretch; }
+  #charScreen .cs-stage{ position:relative; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--fg-gold-line); border-radius:20px; overflow:hidden;
+    box-shadow:inset 0 0 36px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.4); }
+  #charScreen .cs-stage.hab-forest{ background:radial-gradient(circle at 50% 48%, rgba(76,175,110,.42), rgba(19,48,32,.9) 62%, var(--fg-forest-deep)); }
+  #charScreen .cs-stage.hab-water{ background:radial-gradient(circle at 50% 48%, rgba(66,165,245,.42), rgba(14,40,62,.9) 62%, var(--fg-forest-deep)); }
+  #charScreen .cs-stage.hab-sky{ background:radial-gradient(circle at 50% 48%, rgba(38,198,218,.42), rgba(14,48,54,.9) 62%, var(--fg-forest-deep)); }
+  #charScreen .cs-stage.hab-bug{ background:radial-gradient(circle at 50% 48%, rgba(255,179,0,.42), rgba(48,36,12,.9) 62%, var(--fg-forest-deep)); }
+  #charScreen .cs-stage canvas{ width:min(100%,340px); height:auto; aspect-ratio:1/1; display:block; }
+  #charScreen .cs-nav{ position:absolute; top:50%; transform:translateY(-50%); width:38px; height:48px;
+    border:1.5px solid var(--fg-gold-line); border-radius:14px; background:rgba(11,31,20,.72);
+    color:var(--fg-gold-bright); font-size:18px; font-weight:900; cursor:pointer; z-index:2; }
+  #charScreen .cs-nav.prev{ left:8px; }
+  #charScreen .cs-nav.next{ right:8px; }
+  #charScreen .cs-nav:active{ transform:translateY(-50%) scale(.93); }
+  #charScreen .cs-info{ overflow-y:auto; padding-right:4px; display:flex; flex-direction:column; gap:8px; text-align:left; }
+  #charScreen .cs-headrow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #charScreen .cs-name{ font-size:25px; font-weight:900; color:var(--fg-cream); line-height:1.1; }
+  #charScreen .cs-type{ font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.25); color:#fff; }
+  #charScreen .cs-type.hab-forest{ background:rgba(76,175,110,.36); border-color:var(--hab-forest); }
+  #charScreen .cs-type.hab-water{ background:rgba(66,165,245,.36); border-color:var(--hab-water); }
+  #charScreen .cs-type.hab-sky{ background:rgba(38,198,218,.36); border-color:var(--hab-sky); }
+  #charScreen .cs-type.hab-bug{ background:rgba(255,179,0,.32); border-color:var(--hab-bug); color:#ffe082; }
+  #charScreen .cs-status{ font-size:12.5px; font-weight:700; color:var(--fg-gold-bright); }
+  #charScreen .cs-lvrow{ display:flex; align-items:center; gap:9px; }
+  #charScreen .cs-lv{ font-size:16px; font-weight:900; color:var(--fg-gold-bright); white-space:nowrap; }
+  #charScreen .cs-xpbar{ flex:1; height:12px; background:rgba(0,0,0,.42); border:1px solid rgba(229,184,75,.28); border-radius:8px; overflow:hidden; }
+  #charScreen .cs-xpfill{ height:100%; background:linear-gradient(90deg,#66bb6a,#aed581); border-radius:8px; transition:width .4s ease; }
+  #charScreen .cs-xptxt{ font-size:11px; color:#c8e6c9; white-space:nowrap; }
+  #charScreen .cs-stats{ display:grid; grid-template-columns:1fr 1fr; gap:7px 12px; background:rgba(0,0,0,.26);
+    border:1px solid rgba(229,184,75,.25); border-radius:14px; padding:9px 12px; }
+  #charScreen .cs-stat{ display:flex; flex-direction:column; gap:3px; }
+  #charScreen .cs-stat-top{ display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; color:#dcedc8; }
+  #charScreen .cs-stat-bar{ height:8px; background:rgba(255,255,255,.12); border-radius:6px; overflow:hidden; }
+  #charScreen .cs-stat-bar i{ display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,var(--fg-gold),#81c784); transition:width .35s ease; }
+  #charScreen .cs-meta{ font-size:12.5px; line-height:1.6; color:#e2f0df; background:rgba(0,0,0,.22); border-radius:12px; padding:8px 11px; border:1px solid rgba(255,255,255,.08); }
+  #charScreen .cs-fact{ background:linear-gradient(170deg,var(--fg-cream),var(--fg-cream-edge)); color:var(--fg-ink);
+    border:2px solid var(--fg-gold-line); border-radius:14px; padding:10px 12px; font-size:12.5px; line-height:1.6;
+    box-shadow:0 3px 10px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.7); }
+  #charScreen .cs-fact b{ color:#1e5b34; }
+  #charScreen .cs-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
+  #charScreen .cs-btn{ border:none; border-radius:22px; padding:9px 18px; font-size:13.5px; font-weight:900; cursor:pointer; }
+  #charScreen .cs-btn.primary{ background:linear-gradient(#ffe082,#ffb300); color:#3e2723; box-shadow:0 3px 0 #c98600; }
+  #charScreen .cs-btn.primary.eq{ background:rgba(76,175,110,.25); color:#c8e6c9; border:1.5px solid var(--hab-forest); box-shadow:none; }
+  #charScreen .cs-btn.primary.lock{ background:rgba(255,138,101,.22); color:#ffccbc; border:1.5px solid rgba(255,138,101,.55); box-shadow:none; }
+  #charScreen .cs-btn.sec{ background:rgba(255,255,255,.12); color:var(--fg-cream); border:1.5px solid var(--fg-gold-line); }
+  #charScreen .cs-strip{ display:flex; gap:8px; overflow-x:auto; padding:8px 14px max(10px,env(safe-area-inset-bottom));
+    border-top:1px solid rgba(229,184,75,.28); background:rgba(8,22,14,.62); flex:none; }
+  #charScreen .cs-thumb{ position:relative; flex:none; width:62px; height:68px; border-radius:14px;
+    border:2px solid rgba(229,184,75,.24); background:radial-gradient(circle at 50% 35%, rgba(255,244,214,.12), rgba(11,31,20,.88) 74%);
+    color:var(--fg-cream); padding:2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  #charScreen .cs-thumb.sel{ border-color:var(--fg-gold-bright); box-shadow:0 0 14px rgba(255,213,79,.55); transform:translateY(-2px); }
+  #charScreen .cs-thumb.locked{ opacity:.48; filter:grayscale(.55); }
+  #charScreen .cs-thumb canvas{ width:44px; height:44px; display:block; }
+  #charScreen .cs-thumb span{ font-size:10px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:56px; }
+  #charScreen .cs-thumb .cs-lk{ position:absolute; top:2px; right:3px; font-size:11px; }
+  @media (max-width:680px){
+    #charScreen .cs-body{ grid-template-columns:1fr; grid-template-rows:190px 1fr; gap:8px; padding:8px 12px; }
+    #charScreen .cs-stage canvas{ width:170px; }
+  }
+  @media (max-height:520px){
+    #charScreen .cs-top{ padding:6px 14px; }
+    #charScreen .cs-body{ padding:8px 12px; gap:10px; }
+    #charScreen .cs-stage canvas{ width:min(100%,240px); }
+    #charScreen .cs-thumb{ width:54px; height:58px; }
+    #charScreen .cs-thumb canvas{ width:36px; height:36px; }
+  }
   #heroInfo .hi-stats, #accountInfo .hi-stats{ font-size:12.5px; color:#e8f5e0; margin:6px 0; line-height:1.7; }
   #heroInfo .hi-account, #accountInfo .hi-account{ font-size:11.5px; color:#b0bec5; background:rgba(0,0,0,.28); border:1px dashed rgba(255,255,255,.14); border-radius:12px; padding:9px 12px; margin:12px 0 10px; }
   #accountInfo .ai-ava{ font-size:64px; line-height:1; margin-bottom:2px; }
@@ -518,15 +622,15 @@
   /* 底色改跟 .lb-pill 一樣的深色玻璃感(rgba(8,24,16,.xx)+backdrop-filter)，不再用淺色半透明——
      原本的淺色底在白天天空等明亮場景下幾乎看不見文字，深色底無論日夜場景背景多亮都維持可讀對比。 */
   #lobby .navb{ display:flex; align-items:center; gap:6px; width:84px;
-    background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.04)), rgba(8,24,16,.62);
-    border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7); font-size:13px; font-weight:800; border-radius:16px; padding:9px 8px; cursor:pointer;
-    box-shadow:0 2px 5px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15); transition:transform .12s ease; }
+    background:linear-gradient(rgba(255,244,214,.12),rgba(255,244,214,.03)), rgba(11,31,20,.68);
+    border:1px solid var(--fg-gold-line); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    color:var(--fg-cream); text-shadow:0 1px 3px rgba(0,0,0,.7); font-size:13px; font-weight:800; border-radius:16px; padding:9px 8px; cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,244,214,.14); transition:transform .12s ease; }
   #lobby .navb span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #lobby .navb:active{ filter:brightness(1.25); transform:scale(.96); }
-  #lobby .navb.sm{ width:78px; background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.02)), rgba(8,24,16,.56);
-    border-color:rgba(255,255,255,.2); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    color:#e3f1e6; text-shadow:0 1px 3px rgba(0,0,0,.65); font-size:11px; font-weight:700; padding:6px 7px; border-radius:13px; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  #lobby .navb.sm{ width:78px; background:linear-gradient(rgba(255,244,214,.07),rgba(255,244,214,.02)), rgba(11,31,20,.62);
+    border-color:rgba(229,184,75,.32); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    color:#e6efe2; text-shadow:0 1px 3px rgba(0,0,0,.65); font-size:11px; font-weight:700; padding:6px 7px; border-radius:13px; box-shadow:0 1px 4px rgba(0,0,0,.32); }
   /* 手機橫向(視窗高度矮)：兩側按鈕縮小、間距收緊，避免蓋住上下 HUD；主角區維持置中不受影響。
      注意：這段必須放在上面所有 #lobby 基礎規則「之後」，同權重下後者才會贏(之前放前面被蓋掉=沒效)。 */
   @media (max-height:560px){
@@ -571,7 +675,10 @@
       <div class="lb-bottom">
         <div class="hero-name"><span id="hsName">石虎</span><span class="ht" id="hsType">🌲山林</span></div>
         <div class="hero-tag" id="hsTag"></div>
-        <button class="hero-switch" id="heroSwitchBtn">🔄 更換守護者</button>
+        <div class="hero-actions">
+          <button class="hero-switch" id="heroSwitchBtn">🔄 更換守護者</button>
+          <button class="hero-switch nav-char" id="navChar">🐾 角色</button>
+        </div>
         <button class="play-btn" id="playBtn">⚔ 對 戰</button>
       </div>
       <!-- 常用功能移到左右兩側：雙手橫握手機時各自用拇指就能點到，中間留給角色與「對戰」主按鈕，不用整疊擠在畫面正下方 -->
@@ -615,6 +722,41 @@
           <div id="passTip" style="font-size:11.5px;color:#a5d6a7;padding:2px 16px 0;">完成每日任務就能拿🎟通行證點數！</div>
           <div id="passGrid" class="hp-grid"></div>
         </div>
+      </div>
+      <!-- 全螢幕角色介面：大圖、能力、技能、保育知識、換角色、換服裝 -->
+      <div id="charScreen" class="hide">
+        <div class="cs-top">
+          <span class="cs-title">📖 守護者圖鑑室</span>
+          <button id="charClose" class="cs-close">✕</button>
+        </div>
+        <div class="cs-body">
+          <div class="cs-stage hab-forest" id="charStage">
+            <button id="charPrev" class="cs-nav prev" aria-label="上一隻">◀</button>
+            <canvas id="charCanvas" width="420" height="420"></canvas>
+            <button id="charNext" class="cs-nav next" aria-label="下一隻">▶</button>
+          </div>
+          <div class="cs-info">
+            <div class="cs-headrow">
+              <div class="cs-name" id="charName">石虎</div>
+              <span class="cs-type hab-forest" id="charType">🌲山林</span>
+            </div>
+            <div class="cs-status" id="charStatus"></div>
+            <div class="cs-lvrow">
+              <span class="cs-lv" id="charLv">Lv.1</span>
+              <div class="cs-xpbar"><div class="cs-xpfill" id="charXpFill"></div></div>
+              <span class="cs-xptxt" id="charXpTxt">0/100 EXP</span>
+            </div>
+            <div class="cs-stats" id="charStats"></div>
+            <div class="cs-meta" id="charSp"></div>
+            <div class="cs-meta" id="charTalent"></div>
+            <div class="cs-fact" id="charFact"></div>
+            <div class="cs-actions">
+              <button id="charEquipBtn" class="cs-btn primary">設為我的守護者</button>
+              <button id="charCostumeBtn" class="cs-btn sec">👒 換服裝</button>
+            </div>
+          </div>
+        </div>
+        <div class="cs-strip" id="charStrip"></div>
       </div>
       <!-- 守護者個人資訊（點大廳角色打開，全螢幕）：等級、經驗值、天賦、保育戰績；帳號綁定為之後功能 -->
       <div id="heroInfo" class="hide">

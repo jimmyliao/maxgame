@@ -24,6 +24,12 @@ test("載入無錯誤、鐵則齊全、能走完一場戰鬥", async ({ page }) 
   await expect(page.locator("#heroSwitchBtn")).toBeVisible();
   expect(await page.locator("#heroPickerGrid .hp-card").count()).toBeGreaterThanOrEqual(10);
 
+  // 角色介面：點 #navChar 後 #charScreen 可見、點關閉後隱藏
+  await page.locator("#navChar").click();
+  await expect(page.locator("#charScreen")).toBeVisible();
+  await page.locator("#charClose").click();
+  await expect(page.locator("#charScreen")).toBeHidden();
+
   // 鐵則：6 個 dock 控制鈕都在
   for (const id of ["bLeft", "bRight", "bSwap", "bJump", "bSp", "bAtk"]) {
     await expect(page.locator("#" + id)).toHaveCount(1);
